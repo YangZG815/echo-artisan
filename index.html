@@ -2,17 +2,18 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2a160d">
 <title>回音小工匠</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#2a160d;color:#f7e6c4;
+html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;max-width:100%;overflow:hidden;background:#2a160d;color:#f7e6c4;
  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
- touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;
+ touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
  background:radial-gradient(ellipse at 50% 30%,#5a321c 0%,#3a2012 55%,#22120a 100%)}
-#top{flex:0 0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
+#top{flex:0 0 auto;width:100%;max-width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
 #top h1{margin:0;font-size:18px;letter-spacing:2px;color:#ffd98a;text-shadow:0 2px 0 #5a2f12,0 0 12px rgba(255,200,90,.35);white-space:nowrap}
 #top h1 small{font-size:11px;letter-spacing:1px;color:#d9b27a;margin-left:6px;font-weight:normal}
 .grp{display:flex;gap:6px;align-items:center}
@@ -21,10 +22,10 @@ html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidde
 .pill.done{border-color:#7fe8dc}
 .pill.done::after{content:"✓";font-size:11px;margin-left:2px}
 .pill.small{font-size:13px;font-weight:normal}
-#stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#stage{flex:1 1 auto;min-height:0;min-width:0;width:100%;max-width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
 #brief{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(20,10,4,.55);z-index:5;touch-action:none}
 #brief.show{display:flex}
-#brief .card{width:min(560px,100%);max-height:100%;overflow:auto;border-radius:18px;border:4px solid #d9a454;padding:16px 20px 14px;
+#brief .card{width:min(560px,100%);max-width:calc(100% - 0px);max-height:100%;box-sizing:border-box;overflow:auto;border-radius:18px;border:4px solid #d9a454;padding:16px 20px 14px;
  background:linear-gradient(160deg,#5a3219 0%,#43240f 60%,#33190b 100%);box-shadow:0 0 0 3px #3a2012,0 14px 40px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.25);text-align:center}
 #brief .lv{margin:0 0 8px;font-size:26px;color:#ffd98a;letter-spacing:1px;text-shadow:0 2px 0 #5a2f12}
 #brief .goal{margin:0 0 10px;font-size:16px;color:#9ff5ea}
@@ -40,7 +41,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidde
 #brief .think{margin:10px 0 12px;font-size:15px;color:#d9b27a}
 #hintModal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(20,10,4,.6);z-index:6;touch-action:none}
 #hintModal.show{display:flex}
-#hintModal .card{width:min(560px,100%);max-height:100%;overflow:auto;border-radius:18px;border:4px solid #d9a454;padding:16px 20px 14px;
+#hintModal .card{width:min(560px,100%);max-width:100%;max-height:100%;box-sizing:border-box;overflow:auto;border-radius:18px;border:4px solid #d9a454;padding:16px 20px 14px;
  background:linear-gradient(160deg,#5a3219 0%,#43240f 60%,#33190b 100%);box-shadow:0 0 0 3px #3a2012,0 14px 40px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.25);text-align:center}
 #hintModal .lv{margin:0 0 10px;font-size:26px;color:#ffd98a;text-shadow:0 2px 0 #5a2f12}
 #hintModal .h{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(20,10,4,.45);text-align:left;font-size:18px;line-height:1.5;color:#fbeed2}
@@ -61,8 +62,8 @@ body.touch #bHint{display:none}
 @media (max-width:560px){#hintModal .card{padding:12px 14px}#hintModal .lv{font-size:23px}#hintModal .h{font-size:17px}#hintMore,#hintClose{min-width:130px;height:48px;font-size:18px}}
 @media (max-width:560px){#brief{padding:6px}#brief .card{padding:12px 14px 12px}#brief .lv{font-size:23px;margin-bottom:6px}#brief li{font-size:17px;gap:8px}#brief ol{gap:7px;margin-bottom:10px}}
 @media (max-height:480px){#brief .card{padding:8px 14px}#brief .lv{font-size:20px}#brief li{font-size:15px}#brief ol{gap:4px}#briefStart{height:44px;font-size:19px}#brief .sub{display:none}}
-canvas{display:block;border-radius:10px;box-shadow:0 0 0 3px #8a5a2a,0 0 0 6px #3a2012,0 10px 30px rgba(0,0,0,.6);background:#3a2012}
-#controls{flex:0 0 auto;width:100%;display:none;justify-content:space-between;align-items:flex-end;padding:8px 12px 12px;gap:6px}
+canvas{display:block;max-width:100%;max-height:100%;touch-action:none;border-radius:10px;box-shadow:0 0 0 3px #8a5a2a,0 0 0 6px #3a2012,0 10px 30px rgba(0,0,0,.6);background:#3a2012}
+#controls{flex:0 0 auto;width:100%;max-width:100%;display:none;justify-content:space-between;align-items:flex-end;padding:8px 12px 12px;gap:6px}
 #hintbar{display:none;flex:0 0 auto;width:100%;text-align:center;font-size:14px;line-height:1.35;color:#f7e6c4;padding:2px 12px 4px}
 #hintbar b{color:#ffe2a0}
 body.touch #controls{display:flex}
@@ -131,15 +132,17 @@ body.land #hintMore,body.land #hintClose{min-width:140px;height:46px;font-size:1
 body.land #hintModal .sub{grid-column:1/-1;font-size:11px;margin:4px 0 0}
 body.land:not(.playing) #controls{visibility:hidden}
 /* 旋轉提示 */
-#rotate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:rgba(20,10,4,.82);padding:20px}
+#rotate{position:fixed;inset:0;display:none;overflow:hidden;align-items:center;justify-content:center;z-index:20;background:rgba(20,10,4,.82);padding:20px}
 #rotate.show{display:flex}
-#rotate .card{width:min(340px,100%);border-radius:18px;border:4px solid #d9a454;padding:22px 20px 18px;text-align:center;
+#rotate .card{width:min(340px,100%);max-width:calc(100% - 24px);box-sizing:border-box;border-radius:18px;border:4px solid #d9a454;padding:22px 20px 18px;text-align:center;
  background:linear-gradient(160deg,#5a3219 0%,#43240f 60%,#33190b 100%);box-shadow:0 0 0 3px #3a2012,0 14px 40px rgba(0,0,0,.6)}
 #rotate .ico{font-size:64px;line-height:1;display:inline-block;animation:rot 2.4s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 #rotate h2{margin:12px 0 8px;font-size:24px;color:#ffd98a}
 #rotate p{margin:0 0 16px;font-size:16px;line-height:1.5;color:#f7e6c4}
 #rotOk{min-width:200px;height:50px;border-radius:25px;border:3px solid #ffe2a0;background:linear-gradient(#f6cf7a,#d0973a);color:#3a2012;font-family:inherit;font-size:19px;font-weight:bold}
+/* iOS：旋轉後避免殘留尺寸撐大版面 */
+#stage>canvas{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1008,7 +1011,11 @@ document.querySelectorAll('.tb').forEach(el=>{
 window.addEventListener('pointerup',e=>releasePtr(e.pointerId));
 window.addEventListener('pointercancel',e=>releasePtr(e.pointerId));
 document.addEventListener('touchmove',e=>{ if(e.target.closest&&(e.target.closest('#controls')||e.target.closest('canvas')))e.preventDefault(); },{passive:false});
-document.addEventListener('gesturestart',e=>e.preventDefault());
+// iOS 手勢縮放：平常鎖住；若頁面已被放大（scale>1），放行讓使用者可以捏合縮小回去
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>{
+ const sc=window.visualViewport?window.visualViewport.scale:1;
+ if(sc<=1.01) e.preventDefault();
+},{passive:false}));
 
 // 畫布點擊：標題／過關／結局
 cv.addEventListener('pointerdown',e=>{audioInit();
@@ -1048,7 +1055,11 @@ function updateOrientationMode(){
 function layout(){
  updateOrientationMode();
  const stage=document.getElementById('stage');
- const sw=stage.clientWidth-12, sh=stage.clientHeight-12;
+ let sw=stage.clientWidth-12, sh=stage.clientHeight-12;
+ // 保險：舞台尺寸不可超過目前可視範圍（iOS 旋轉瞬間可能回報舊尺寸）
+ const vw=(window.visualViewport&&window.visualViewport.scale===1)?window.visualViewport.width:window.innerWidth;
+ const vh=(window.visualViewport&&window.visualViewport.scale===1)?window.visualViewport.height:window.innerHeight;
+ sw=Math.min(sw,vw-12); sh=Math.min(sh,vh);
  const s=Math.max(0.1,Math.min(sw/W,sh/H));
  cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
  const dpr=Math.min(window.devicePixelRatio||1,2.5);
@@ -1068,8 +1079,37 @@ function layout(){
   document.querySelectorAll('.tb.dir').forEach(b=>{b.style.width=b.style.height=(h*0.95)+'px';});}
  }
 }
-window.addEventListener('resize',layout);
-window.addEventListener('orientationchange',()=>setTimeout(layout,200));
+function refitAll(){
+ try{ if(window.scrollX||window.scrollY) window.scrollTo(0,0); }catch(e){}
+ layout();
+}
+let refitTimers=[];
+function scheduleRefit(){
+ refitAll();
+ requestAnimationFrame(refitAll);
+ refitTimers.forEach(clearTimeout);
+ refitTimers=[120,350,700].map(ms=>setTimeout(refitAll,ms));
+}
+window.addEventListener('resize',scheduleRefit);
+window.addEventListener('orientationchange',scheduleRefit);
+window.addEventListener('pageshow',scheduleRefit);
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',scheduleRefit);
+ window.visualViewport.addEventListener('scroll',()=>{ /* 使用者放大時不強制捲動 */ if(window.visualViewport.scale<=1.01) refitAll(); });
+}
+// iOS 雙擊縮放保險：只在「同一個按鈕以外」的快速雙擊時擋掉，不影響按鈕與多點觸控
+let lastTapEnd=0,lastTapX=0,lastTapY=0;
+document.addEventListener('touchend',e=>{
+ if(e.touches.length>0) return; // 還有手指按著（多點觸控），不處理
+ const t=e.changedTouches&&e.changedTouches[0]; if(!t) return;
+ const now=Date.now();
+ const dbl=now-lastTapEnd<320&&Math.hypot(t.clientX-lastTapX,t.clientY-lastTapY)<40;
+ lastTapEnd=now;lastTapX=t.clientX;lastTapY=t.clientY;
+ if(!dbl) return;
+ const el=e.target;
+ const interactive=el.closest&&el.closest('button,.tb,.pill,#briefStart,#rotOk,#hintMore,#hintClose');
+ if(!interactive&&e.cancelable) e.preventDefault();
+},{passive:false});
 document.getElementById('rotOk').addEventListener('click',function(e){e.stopPropagation();rotateDismissed=true;try{sessionStorage.setItem('echo_rotate_ok','1');}catch(_){}
  audioInit(); if(mode==='title')startIfTitle(); layout(); this.blur();});
 document.getElementById('rotate').addEventListener('pointerdown',e=>{e.stopPropagation();});
