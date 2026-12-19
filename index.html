@@ -35,6 +35,29 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #briefStart{min-width:200px;height:54px;border-radius:27px;border:3px solid #ffe2a0;background:linear-gradient(#f6cf7a,#d0973a);color:#3a2012;font-family:inherit;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #6a3f14;touch-action:manipulation}
 #briefStart:active{transform:translateY(2px);box-shadow:0 2px 0 #6a3f14}
 #brief .sub{margin:8px 0 0;font-size:13px;color:#d9b27a}
+#brief .lbl,#hintModal .lbl{display:inline-block;margin:0 0 8px;padding:2px 12px;border-radius:12px;border:1.5px solid #b8843a;color:#ffd98a;font-size:15px;font-weight:bold}
+#brief .think{margin:10px 0 12px;font-size:15px;color:#d9b27a}
+#hintModal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(20,10,4,.6);z-index:6;touch-action:none}
+#hintModal.show{display:flex}
+#hintModal .card{width:min(560px,100%);max-height:100%;overflow:auto;border-radius:18px;border:4px solid #d9a454;padding:16px 20px 14px;
+ background:linear-gradient(160deg,#5a3219 0%,#43240f 60%,#33190b 100%);box-shadow:0 0 0 3px #3a2012,0 14px 40px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.25);text-align:center}
+#hintModal .lv{margin:0 0 10px;font-size:26px;color:#ffd98a;text-shadow:0 2px 0 #5a2f12}
+#hintModal .h{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(20,10,4,.45);text-align:left;font-size:18px;line-height:1.5;color:#fbeed2}
+#hintModal .h b.tag{display:inline-block;margin-right:6px;color:#9ff5ea}
+#hintModal .h.deep{border:1.5px dashed #7fe8dc}
+#hintModal .hbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+#hintMore,#hintClose{min-width:150px;height:50px;border-radius:25px;font-family:inherit;font-size:19px;font-weight:bold;cursor:pointer;touch-action:manipulation}
+#hintMore{border:3px solid #7fe8dc;background:linear-gradient(#3f7f78,#275a55);color:#d8fffa}
+#hintClose{border:3px solid #ffe2a0;background:linear-gradient(#f6cf7a,#d0973a);color:#3a2012;box-shadow:0 4px 0 #6a3f14}
+#hintMore[hidden]{display:none}
+#hintModal .sub{margin:8px 0 0;font-size:13px;color:#d9b27a}
+#hintbar{align-items:center;justify-content:center;gap:10px}
+body.touch #hintbar{display:flex}
+#hintText{flex:1 1 auto;text-align:center}
+#bHintM{flex:0 0 auto;min-width:84px;height:44px;padding:0 12px;border-radius:22px;border:2px solid #7fe8dc;background:linear-gradient(#3f7f78,#275a55);color:#d8fffa;font-family:inherit;font-size:16px;font-weight:bold;white-space:nowrap;touch-action:manipulation}
+body:not(.touch) #bHintM{display:none}
+body.touch #bHint{display:none}
+@media (max-width:560px){#hintModal .card{padding:12px 14px}#hintModal .lv{font-size:23px}#hintModal .h{font-size:17px}#hintMore,#hintClose{min-width:130px;height:48px;font-size:18px}}
 @media (max-width:560px){#brief{padding:6px}#brief .card{padding:12px 14px 12px}#brief .lv{font-size:23px;margin-bottom:6px}#brief li{font-size:17px;gap:8px}#brief ol{gap:7px;margin-bottom:10px}}
 @media (max-height:480px){#brief .card{padding:8px 14px}#brief .lv{font-size:20px}#brief li{font-size:15px}#brief ol{gap:4px}#briefStart{height:44px;font-size:19px}#brief .sub{display:none}}
 canvas{display:block;border-radius:10px;box-shadow:0 0 0 3px #8a5a2a,0 0 0 6px #3a2012,0 10px 30px rgba(0,0,0,.6);background:#3a2012}
@@ -73,6 +96,7 @@ body.touch #keys{display:none}
    <button class="pill" data-lv="0">1</button>
    <button class="pill" data-lv="1">2</button>
    <button class="pill" data-lv="2">3</button>
+   <button class="pill small" id="bHint" type="button">💡 提示</button>
    <button class="pill small" id="bReset">重設分身</button>
    <button class="pill small" id="bSound">♪ 音效</button>
   </div>
@@ -84,11 +108,22 @@ body.touch #keys{display:none}
     <p class="goal" id="briefGoal"></p>
     <ol id="briefSteps"></ol>
     <button id="briefStart" type="button">開始本關</button>
-    <p class="sub">看完玩法後再開始，倒數 10 秒會停在這裡等你</p>
+    <p class="sub">準備好就按「開始本關」，倒數 10 秒會停在這裡等你</p>
+   </div>
+  </div>
+  <div id="hintModal" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+   <div class="card">
+    <h2 class="lv" id="hintTitle">💡 提示</h2>
+    <div id="hintList"></div>
+    <div class="hbtns">
+     <button id="hintMore" type="button">看下一步提示</button>
+     <button id="hintClose" type="button">繼續遊戲</button>
+    </div>
+    <p class="sub">遊戲已暫停，按「繼續遊戲」會從剛剛的地方接著玩</p>
    </div>
   </div>
  </div>
- <div id="hintbar"></div>
+ <div id="hintbar"><div id="hintText"></div><button id="bHintM" type="button">💡 提示</button></div>
  <div id="controls">
   <div class="cleft">
    <div class="tb dir" data-k="left">◀</div>
@@ -118,35 +153,41 @@ function overlap(ax,ay,aw,ah,bx,by,bw,bh){return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&a
 // ===================== 關卡資料（960×540） =====================
 // 平台皆為實心方塊；'one:1' 為可從下方跳穿的單向平台
 const BRIEFS=[
- {goal:'目標：和回音分身合作，穿過黃銅閘門，修好齒輪。',steps:[
-  '用 <b>◀ ▶</b> 走到左邊的<b>銅踏板</b>上站好，黃銅閘門就會打開。',
-  '按 <b>「留下分身」</b>。剛剛的你會變成<b>回音分身</b>，幫你一直踩住踏板。',
-  '新的一輪趁閘門開著往右走，碰到<b>待修齒輪</b>就過關！']},
- {goal:'目標：用兩個回音分身，伸出兩座齒輪橋。',steps:[
-  '<b>第 1 輪</b>：站上<b>踏板 A</b>，按「留下分身」，分身 1 會幫你伸出<b>齒輪橋 A</b>。',
-  '<b>第 2 輪</b>：走過橋 A，站上<b>踏板 B</b>，再留下分身，分身 2 會伸出<b>齒輪橋 B</b>。',
-  '<b>第 3 輪</b>：兩座橋都伸出時，一路走到右邊修好<b>待修齒輪</b>。',
-  '掉進坑裡沒關係，跳起來就能回到上面。']},
- {goal:'目標：把發光電池送上右邊陽台，放進能量槽。',steps:[
-  '<b>拿著電池跳不高</b>，所以沒辦法自己把電池搬上陽台。',
-  '<b>第 1 輪</b>：按<b>「拿/丟」</b>拿起發光電池，走到中間，看準虛線拋物線，再按「拿/丟」把電池<b>丟上右邊陽台</b>，然後留下分身。',
-  '<b>第 2 輪</b>：空手從左邊的平台一層層跳上去，走到陽台。',
-  '撿起分身丟上來的電池（在空中接到會有「空中接力！」），放進<b>能量槽</b>，再碰到齒輪就完成！']},
+ {goal:'修好右邊的待修齒輪。',rules:[
+  '每一輪有 <b>10 秒</b>。時間到，或按<b>「留下分身」</b>，剛剛這一輪的你就會變成<b>回音分身</b>，在下一輪重演你做過的動作。',
+  '<b>銅踏板</b>被踩住時，和它用線連著的<b>黃銅閘門</b>就會打開。',
+  '碰到<b>待修齒輪</b>就能修好它。怎麼合作，就交給你來想！']},
+ {goal:'越過兩道缺口，修好右邊的待修齒輪。',rules:[
+  '場上有<b>兩座銅踏板</b>，各自用線連著一座<b>齒輪橋</b>；踏板被踩住時，橋才會伸出。',
+  '最多可以同時保留 <b>3 個回音分身</b>。',
+  '回音分身提早結束那一輪時，會停在最後的位置。掉進缺口可以跳回上面。']},
+ {goal:'把發光電池送進陽台上的能量槽，啟動待修齒輪。',rules:[
+  '按<b>「拿/丟」</b>可以拾起或拋出<b>發光電池</b>；拿著電池時會顯示虛線，預告拋出的路線。',
+  '<b>拿著電池時比較重</b>，跳躍高度會變低。',
+  '每一輪開始時，電池會回到原本的位置，回音分身也會重演它對電池做過的動作。電池放進<b>能量槽</b>後，待修齒輪才會啟動。']},
+];
+const HINTS=[
+ ['閘門會擋住去路，但只要銅踏板被踩住，閘門就會一直開著。想想看：如果「過去的你」能留在踏板上……',
+  '做法：第 1 輪走到左邊的銅踏板上站好，按「留下分身」。第 2 輪回音分身會幫你踩住踏板、閘門開著，這時往右穿過閘門，碰到待修齒輪。'],
+ ['兩座橋都要同時伸出，你才能走到最右邊。一個人一次只能踩住一座踏板，但回音分身可以幫你。',
+  '做法：第 1 輪站上踏板 A，留下分身。第 2 輪走過齒輪橋 A，站上踏板 B，再留下分身。第 3 輪兩個分身分別踩住 A、B，兩座橋都伸出，一路走到右邊修好齒輪。'],
+ ['拿著電池跳不高，所以沒辦法自己把電池搬上陽台。不過，電池不一定要「拿在手上」才能到陽台上喔。',
+  '做法：第 1 輪拿起發光電池，走到中間，看準虛線拋物線把電池丟上右邊陽台，然後留下分身。第 2 輪空手從左邊平台一層層跳上陽台，撿起（或在空中接住）分身丟上來的電池，放進能量槽，再碰到待修齒輪。'],
 ];
 const LEVELS=[
- {name:'第一道閘門',hint:'站上左邊的銅踏板，按「留下分身」；下一輪趁閘門開著，去修理待修齒輪！',
+ {name:'第一道閘門',goal:'修好右邊的待修齒輪',
   spawn:{x:50,y:480},solids:[{x:0,y:480,w:960,h:60}],
   switches:[{x:165,label:'銅踏板',link:'gate'}],
   gates:[{x:520,y:260,w:22,h:220}],bridges:[],pits:[],
   gear:{x:850,y:480}},
- {name:'雙重齒輪橋',hint:'讓分身 1 守住踏板 A、分身 2 守住踏板 B，第三輪就能走過兩座橋！',
+ {name:'雙重齒輪橋',goal:'越過兩道缺口，修好待修齒輪',
   spawn:{x:40,y:460},
   solids:[{x:0,y:460,w:280,h:80},{x:400,y:460,w:220,h:80},{x:740,y:460,w:220,h:80},{x:280,y:520,w:120,h:20},{x:620,y:520,w:120,h:20}],
   pits:[{x:280,w:120},{x:620,w:120}],
   switches:[{x:120,label:'踏板 A',link:'bridgeA'},{x:450,label:'踏板 B',link:'bridgeB'}],
   gates:[],bridges:[{id:'bridgeA',x:280,y:460,w:120},{id:'bridgeB',x:620,y:460,w:120}],
   gear:{x:880,y:460}},
- {name:'空中接力',hint:'拿著電池跳不高！第一輪把電池丟上右邊陽台，第二輪空手爬上去，把電池放進能量槽。',
+ {name:'空中接力',goal:'啟動能量槽並修好待修齒輪',
   spawn:{x:60,y:480},
   solids:[{x:0,y:480,w:960,h:60},{x:620,y:300,w:340,h:180},{x:620,y:96,w:340,h:16},
           {x:30,y:400,w:120,h:14,one:1},{x:180,y:322,w:120,h:14,one:1},{x:330,y:246,w:120,h:14,one:1},{x:470,y:246,w:150,h:14,one:1}],
@@ -173,14 +214,15 @@ function loadLevel(i,keepEchoMsg){
  startLoop(true);
  mode=(mode==='title')?'title':'brief';
  updatePills();
- showBrief();
+ showBrief();renderHint();
 }
 function showBrief(){
  const el=document.getElementById('brief');
  if(mode!=='brief'){el.classList.remove('show');return;}
  document.getElementById('briefTitle').textContent='第 '+(levelIdx+1)+' 關：'+L.name;
  document.getElementById('briefGoal').textContent=BRIEFS[levelIdx].goal;
- document.getElementById('briefSteps').innerHTML=BRIEFS[levelIdx].steps.map((t,i)=>'<li><i>'+(i+1)+'</i><span>'+t+'</span></li>').join('');
+ document.getElementById('briefGoal').textContent='目標：'+BRIEFS[levelIdx].goal;
+ document.getElementById('briefSteps').innerHTML='<div class="lbl">基本玩法</div>'+BRIEFS[levelIdx].rules.map(t=>'<li><i>•</i><span>'+t+'</span></li>').join('')+'<p class="think">先自己想想看吧！真的卡住時，遊戲中可以按「💡 提示」。</p>';
  el.classList.add('show');
 }
 function beginLevel(){
@@ -188,6 +230,30 @@ function beginLevel(){
  mode='play';showBrief();
  held.left=held.right=held.jump=false;jumpEdge=grabEdge=echoEdge=false;
  SFX.click();
+}
+let hintDepth=1;
+function openHint(){
+ if(mode!=='play')return;
+ mode='hint';hintDepth=1;
+ held.left=held.right=held.jump=false;jumpEdge=grabEdge=echoEdge=false;
+ renderHint();SFX.click();
+}
+function closeHint(){
+ if(mode!=='hint')return;
+ mode='play';renderHint();
+ held.left=held.right=held.jump=false;
+ SFX.click();
+}
+function toggleHint(){ if(mode==='hint')closeHint(); else openHint(); }
+function renderHint(){
+ const el=document.getElementById('hintModal');
+ if(mode!=='hint'){el.classList.remove('show');return;}
+ const H=HINTS[levelIdx];
+ let html='<p class="h"><b class="tag">提示 1</b>'+H[0]+'</p>';
+ if(hintDepth>=2)html+='<p class="h deep"><b class="tag">提示 2</b>'+H[1]+'</p>';
+ document.getElementById('hintList').innerHTML=html;
+ document.getElementById('hintMore').hidden=hintDepth>=2;
+ el.classList.add('show');
 }
 function startLoop(first){
  rec=[];tick=0;
@@ -222,6 +288,7 @@ function endLoop(early){
 }
 function resetEchoes(){
  if(mode==='title'||mode==='brief')return;
+ if(mode==='hint'){mode='play';renderHint();}
  echoes=[];loopNo=1;loopsUsed=1;
  if(mode==='clear'||mode==='finale')mode='play';
  startLoop();SFX.click();toast('分身已全部重設',1.4);
@@ -431,9 +498,11 @@ function updateHintbar(){
  else if(mode==='brief')t='<b>第 '+(levelIdx+1)+' 關：'+L.name+'</b><br>先看看玩法，準備好就按「開始本關」';
  else if(mode==='finale')t='<b>大音樂盒重新響起！</b>';
  else if(mode==='clear')t='<b>第 '+(levelIdx+1)+' 關完成！</b>';
- else t='<b>第 '+(levelIdx+1)+' 關：'+L.name+'</b><br>'+L.hint;
+ else t='<b>第 '+(levelIdx+1)+' 關：'+L.name+'</b><br>目標：'+L.goal;
  const key=t+'|'+echoes.length+'|'+loopNo;
- if(key!==lastHint){lastHint=key;el.innerHTML=t;}
+ if(key!==lastHint){lastHint=key;document.getElementById('hintText').innerHTML=t;}
+ const hb=document.getElementById('bHintM');hb.style.visibility=(mode==='play'||mode==='hint')?'visible':'hidden';
+ const hd=document.getElementById('bHint');hd.style.visibility=(mode==='play'||mode==='hint')?'visible':'hidden';
 }
 function drawBackground(){
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5a3219');g.addColorStop(0.6,'#43240f');g.addColorStop(1,'#2e180b');
@@ -674,7 +743,7 @@ function drawHUD(){
  ctx.restore();
  // 關卡名與提示
  label('第 '+(levelIdx+1)+' 關：'+L.name,W/2,32,'#ffe2a0',20);
- if(mode==='play')label(L.hint,W/2,60,'#f7e6c4',15);
+ if(mode==='play'||mode==='hint')label('目標：'+L.goal,W/2,60,'#f7e6c4',15);
  // 分身數與輪數
  ctx.save();ctx.textAlign='right';ctx.font='bold 14px "Noto Sans TC",sans-serif';ctx.fillStyle='#9ff5ea';
  ctx.fillText('回音分身 '+echoes.length+' / '+MAX_ECHO+'　第 '+loopNo+' 輪',W-28,34);ctx.restore();
@@ -841,6 +910,8 @@ window.addEventListener('keydown',e=>{
  audioInit();
  const k=keymap[e.code];
  if(mode==='brief'){e.preventDefault(); if(e.code==='Enter'||e.code==='Space')beginLevel(); return;}
+ if(e.code==='KeyH'){e.preventDefault();toggleHint();return;}
+ if(mode==='hint'){e.preventDefault(); if(e.code==='Escape'||e.code==='Enter')closeHint(); return;}
  if(k){e.preventDefault(); if(mode==='title'){startIfTitle();return;} if(mode==='clear'){nextLevel();return;} if(mode==='finale'){return;}
   held[k]=true; if(k==='jump')jumpEdge=true; return;}
  if(mode==='title'&&(e.code==='Enter'||e.code==='Space')){startIfTitle();return;}
@@ -857,6 +928,7 @@ window.addEventListener('blur',()=>{held.left=held.right=held.jump=false;});
 // 觸控按鈕（多點觸控）
 const touchPtrs=new Map();
 function pressBtn(el,id){const k=el.dataset.k;el.classList.add('act');touchPtrs.set(id,el);audioInit();
+ if(mode==='hint')return;
  if(mode==='title'){startIfTitle();return;}
  if(mode==='brief')return;
  if(k==='left'||k==='right'||k==='jump'){held[k]=true;if(k==='jump')jumpEdge=true;}
@@ -890,6 +962,11 @@ document.querySelectorAll('.pill[data-lv]').forEach(b=>b.addEventListener('click
 document.getElementById('bReset').addEventListener('click',function(){audioInit();resetEchoes();this.blur();});
 document.getElementById('briefStart').addEventListener('click',function(e){e.stopPropagation();audioInit();beginLevel();this.blur();});
 document.getElementById('brief').addEventListener('pointerdown',e=>{e.stopPropagation();});
+document.getElementById('bHint').addEventListener('click',function(){audioInit();toggleHint();this.blur();});
+document.getElementById('bHintM').addEventListener('click',function(){audioInit();toggleHint();this.blur();});
+document.getElementById('hintMore').addEventListener('click',function(e){e.stopPropagation();if(mode==='hint'){hintDepth=2;renderHint();SFX.click();}this.blur();});
+document.getElementById('hintClose').addEventListener('click',function(e){e.stopPropagation();closeHint();this.blur();});
+document.getElementById('hintModal').addEventListener('pointerdown',e=>{e.stopPropagation();});
 document.getElementById('bSound').addEventListener('click',function(){audioInit();setMuted(!SFX.muted);this.blur();});
 function updatePills(){document.querySelectorAll('.pill[data-lv]').forEach(b=>{const i=+b.dataset.lv;b.classList.toggle('on',i===levelIdx);b.classList.toggle('done',cleared[i]);});}
 
@@ -938,12 +1015,13 @@ requestAnimationFrame(frame);
 window.__EA={
  setManual(m){manual=!!m;},
  step(n,inp){for(let i=0;i<(n||1);i++){ if(inp){held.left=!!inp.left;held.right=!!inp.right;held.jump=!!inp.jump;} step(); } },
- press(k){ if(k==='jump'){held.jump=true;jumpEdge=true;} if(k==='grab')grabEdge=true; if(k==='echo')endLoop(true); if(k==='reset')resetEchoes(); if(k==='start')startIfTitle(); if(k==='begin')beginLevel(); if(k==='next')nextLevel(); },
+ press(k){ if(k==='jump'){held.jump=true;jumpEdge=true;} if(k==='grab')grabEdge=true; if(k==='echo')endLoop(true); if(k==='reset')resetEchoes(); if(k==='start')startIfTitle(); if(k==='begin')beginLevel(); if(k==='hint')toggleHint(); if(k==='hintMore'&&mode==='hint'){hintDepth=2;renderHint();} if(k==='next')nextLevel(); },
  release(k){held[k]=false;},
  setHeld(o){Object.assign(held,o);},
  goto(i){gotoLevel(i);},
  render,
- state(){return {mode,levelIdx,tick,briefShown:document.getElementById('brief').classList.contains('show'),timeLeft:Math.max(0,(LOOP-tick)/FPS),loopNo,loopsUsed,echoes:echoes.length,echoLens:echoes.map(e=>e.rec.length),
+ levelText(){return {canvasGoal:'目標：'+L.goal,hasOldHint:'hint' in L};},
+ state(){return {mode,levelIdx,tick,briefShown:document.getElementById('brief').classList.contains('show'),hintShown:document.getElementById('hintModal').classList.contains('show'),hintDepth,timeLeft:Math.max(0,(LOOP-tick)/FPS),loopNo,loopsUsed,echoes:echoes.length,echoLens:echoes.map(e=>e.rec.length),
    player:{x:P.x,y:P.y,vx:P.vx,vy:P.vy,ground:P.ground,holding:P.holding,face:P.face},
    echoStates:echoes.map(e=>{const s=echoStateAt(e,tick);return s?{x:s.x,y:s.y,hold:s.hold}:null;}),
    battery:battery?{x:battery.x,y:battery.y,vx:battery.vx,vy:battery.vy,state:battery.state,holder:battery.holder,liveOwned:battery.liveOwned}:null,
