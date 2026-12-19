@@ -7,7 +7,7 @@
 <title>回音小工匠</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#2a160d;color:#f7e6c4;
+html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#2a160d;color:#f7e6c4;
  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -35,6 +35,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #briefStart{min-width:200px;height:54px;border-radius:27px;border:3px solid #ffe2a0;background:linear-gradient(#f6cf7a,#d0973a);color:#3a2012;font-family:inherit;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #6a3f14;touch-action:manipulation}
 #briefStart:active{transform:translateY(2px);box-shadow:0 2px 0 #6a3f14}
 #brief .sub{margin:8px 0 0;font-size:13px;color:#d9b27a}
+#brief .side{display:contents}
 #brief .lbl,#hintModal .lbl{display:inline-block;margin:0 0 8px;padding:2px 12px;border-radius:12px;border:1.5px solid #b8843a;color:#ffd98a;font-size:15px;font-weight:bold}
 #brief .think{margin:10px 0 12px;font-size:15px;color:#d9b27a}
 #hintModal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(20,10,4,.6);z-index:6;touch-action:none}
@@ -86,6 +87,59 @@ body.touch #keys{display:none}
  .cleft,.cright{gap:6px}
 }
 @media (max-height:520px) and (orientation:landscape){#top h1 small{display:none}}
+
+/* ===== 手機橫屏 ===== */
+body.land #app{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body.land #top{flex-wrap:nowrap;justify-content:space-between;height:40px;padding:3px 10px;gap:8px}
+body.land #top h1{width:auto;text-align:left;font-size:17px;letter-spacing:1px}
+body.land #top h1 small{display:none}
+body.land .grp{flex-wrap:nowrap;gap:6px}
+body.land .pill{height:32px;min-width:34px;padding:0 10px;font-size:14px}
+body.land .pill.small{font-size:13px}
+body.land #bHint{display:inline-block}
+body.land #hintbar{display:none!important}
+body.land #keys{display:none}
+body.land #stage{padding:2px 0 4px}
+body.land #controls{position:fixed;left:0;right:0;bottom:0;width:100%;padding:0 calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+ pointer-events:none;z-index:4;align-items:flex-end}
+body.land .cleft,body.land .cright{pointer-events:none;gap:14px;align-items:flex-end}
+body.land .tb{pointer-events:auto;background:radial-gradient(circle at 35% 30%,rgba(150,95,50,.62),rgba(80,45,22,.55) 70%);border-color:rgba(230,180,100,.75);
+ box-shadow:0 3px 0 rgba(30,14,6,.45),inset 0 2px 4px rgba(255,220,160,.2);backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px);color:#fff0d0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+body.land .tb.echo{border-color:rgba(127,232,220,.8);color:#d8fffa}
+body.land .tb.grab{border-color:rgba(127,232,220,.7)}
+body.land .tb.act{background:radial-gradient(circle at 35% 30%,rgba(240,196,106,.85),rgba(180,120,50,.8) 70%)}
+/* 橫屏：說明卡、提示卡改成左右排列的精簡版 */
+body.land #brief,body.land #hintModal{padding:4px}
+body.land #brief .card,body.land #hintModal .card{width:min(760px,100%);max-height:calc(100dvh - 12px);overflow-y:auto;padding:8px 16px 8px;border-width:3px;border-radius:14px}
+body.land #brief .card{display:grid;grid-template-columns:1fr auto;column-gap:18px;align-items:center;text-align:left}
+body.land #brief .lv{grid-column:1;font-size:20px;margin:0 0 2px;text-align:left}
+body.land #brief .goal{grid-column:1;font-size:15px;margin:0 0 4px}
+body.land #brief ol{grid-column:1;gap:3px;margin:0}
+body.land #brief li{font-size:14px;line-height:1.35;gap:7px}
+body.land #brief li i{width:20px;height:20px;font-size:12px}
+body.land #brief .lbl{font-size:13px;margin:0 0 3px;padding:0 10px}
+body.land #brief .think{grid-column:1;font-size:12px;margin:4px 0 0}
+body.land #brief .side{grid-column:2;grid-row:1/span 6;display:flex;flex-direction:column;align-items:center;gap:6px}
+body.land #briefStart{min-width:160px;height:50px;font-size:20px}
+body.land #brief .sub{font-size:11px;margin:0;max-width:170px;text-align:center}
+body.land #hintModal .card{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center}
+body.land #hintModal .lv{grid-column:1/-1;font-size:20px;margin:0 0 6px}
+body.land #hintList{grid-column:1}
+body.land #hintModal .h{font-size:14px;line-height:1.4;padding:6px 10px;margin:0 0 6px}
+body.land #hintModal .hbtns{grid-column:2;flex-direction:column;gap:8px;margin:0}
+body.land #hintMore,body.land #hintClose{min-width:140px;height:46px;font-size:17px}
+body.land #hintModal .sub{grid-column:1/-1;font-size:11px;margin:4px 0 0}
+body.land:not(.playing) #controls{visibility:hidden}
+/* 旋轉提示 */
+#rotate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:rgba(20,10,4,.82);padding:20px}
+#rotate.show{display:flex}
+#rotate .card{width:min(340px,100%);border-radius:18px;border:4px solid #d9a454;padding:22px 20px 18px;text-align:center;
+ background:linear-gradient(160deg,#5a3219 0%,#43240f 60%,#33190b 100%);box-shadow:0 0 0 3px #3a2012,0 14px 40px rgba(0,0,0,.6)}
+#rotate .ico{font-size:64px;line-height:1;display:inline-block;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rotate h2{margin:12px 0 8px;font-size:24px;color:#ffd98a}
+#rotate p{margin:0 0 16px;font-size:16px;line-height:1.5;color:#f7e6c4}
+#rotOk{min-width:200px;height:50px;border-radius:25px;border:3px solid #ffe2a0;background:linear-gradient(#f6cf7a,#d0973a);color:#3a2012;font-family:inherit;font-size:19px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -107,8 +161,8 @@ body.touch #keys{display:none}
     <h2 class="lv" id="briefTitle"></h2>
     <p class="goal" id="briefGoal"></p>
     <ol id="briefSteps"></ol>
-    <button id="briefStart" type="button">開始本關</button>
-    <p class="sub">準備好就按「開始本關」，倒數 10 秒會停在這裡等你</p>
+    <div class="side"><button id="briefStart" type="button">開始本關</button>
+    <p class="sub">準備好就按「開始本關」，倒數 10 秒會停在這裡等你</p></div>
    </div>
   </div>
   <div id="hintModal" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
@@ -136,6 +190,11 @@ body.touch #keys{display:none}
   </div>
  </div>
  <div id="keys"><b>←→</b>／<b>A D</b> 移動　<b>空白鍵</b>／<b>↑</b>／<b>W</b> 跳躍　<b>E</b>／<b>F</b>／<b>Shift</b> 拿/丟　<b>R</b> 留下分身　<b>X</b> 重設分身</div>
+<div id="rotate" role="dialog" aria-modal="true">
+ <div class="card"><span class="ico">📱</span><h2>建議將手機橫放遊玩</h2>
+ <p>橫屏畫面更大，操作按鍵會自動排在左右兩側！</p>
+ <button id="rotOk" type="button">先用直式繼續玩</button></div>
+</div>
 </div>
 <script>
 (function(){
@@ -502,6 +561,7 @@ function updateHintbar(){
  const key=t+'|'+echoes.length+'|'+loopNo;
  if(key!==lastHint){lastHint=key;document.getElementById('hintText').innerHTML=t;}
  const hb=document.getElementById('bHintM');hb.style.visibility=(mode==='play'||mode==='hint')?'visible':'hidden';
+ document.body.classList.toggle('playing',mode==='play');
  const hd=document.getElementById('bHint');hd.style.visibility=(mode==='play'||mode==='hint')?'visible':'hidden';
 }
 function drawBackground(){
@@ -976,7 +1036,17 @@ if(('ontouchstart' in window)||navigator.maxTouchPoints>0)document.body.classLis
 window.addEventListener('touchstart',markTouch,{passive:true,once:true});
 
 // ===================== 版面 =====================
+function isTouch(){return document.body.classList.contains('touch');}
+let rotateDismissed=false;try{rotateDismissed=sessionStorage.getItem('echo_rotate_ok')==='1';}catch(e){}
+function updateOrientationMode(){
+ const w=window.innerWidth,h=window.innerHeight;
+ const land=isTouch()&&w>h&&h<=560;
+ document.body.classList.toggle('land',land);
+ const portraitPhone=isTouch()&&h>=w&&Math.min(w,h)<=560;
+ document.getElementById('rotate').classList.toggle('show',portraitPhone&&!rotateDismissed);
+}
 function layout(){
+ updateOrientationMode();
  const stage=document.getElementById('stage');
  const sw=stage.clientWidth-12, sh=stage.clientHeight-12;
  const s=Math.max(0.1,Math.min(sw/W,sh/H));
@@ -987,7 +1057,11 @@ function layout(){
  ctx.setTransform(bw/W,0,0,bh/H,0,0);
  // 觸控按鈕大小依可用高度調整
  const ctl=document.getElementById('controls');
- if(document.body.classList.contains('touch')){
+ if(document.body.classList.contains('land')){
+  const d=Math.round(clamp(window.innerHeight*0.17,50,66));
+  document.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.k;const sz=k==='jump'?d+6:(k==='left'||k==='right'?d+2:d);b.style.width=b.style.height=sz+'px';b.style.fontSize=(k==='left'||k==='right'?Math.round(sz*0.42):Math.max(13,Math.round(sz*0.24)))+'px';});
+ } else if(document.body.classList.contains('touch')){
+  document.querySelectorAll('.tb').forEach(b=>{b.style.fontSize='';});
   if(window.innerWidth<=560){const w=window.innerWidth;const d=Math.floor(clamp((w-12-24-24)/5,50,72));
    document.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.k;const sz=k==='jump'?d+4:d;b.style.width=b.style.height=sz+'px';if(k==='echo'||k==='grab')b.style.fontSize=Math.max(12,Math.floor(sz*0.21))+'px';});}
   else{const h=clamp(window.innerHeight*0.1,52,80);
@@ -996,6 +1070,9 @@ function layout(){
 }
 window.addEventListener('resize',layout);
 window.addEventListener('orientationchange',()=>setTimeout(layout,200));
+document.getElementById('rotOk').addEventListener('click',function(e){e.stopPropagation();rotateDismissed=true;try{sessionStorage.setItem('echo_rotate_ok','1');}catch(_){}
+ audioInit(); if(mode==='title')startIfTitle(); layout(); this.blur();});
+document.getElementById('rotate').addEventListener('pointerdown',e=>{e.stopPropagation();});
 
 // ===================== 主迴圈 =====================
 let last=performance.now(),acc=0,manual=false;
