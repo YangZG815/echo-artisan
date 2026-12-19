@@ -22,6 +22,21 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 .pill.done::after{content:"✓";font-size:11px;margin-left:2px}
 .pill.small{font-size:13px;font-weight:normal}
 #stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#brief{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(20,10,4,.55);z-index:5;touch-action:none}
+#brief.show{display:flex}
+#brief .card{width:min(560px,100%);max-height:100%;overflow:auto;border-radius:18px;border:4px solid #d9a454;padding:16px 20px 14px;
+ background:linear-gradient(160deg,#5a3219 0%,#43240f 60%,#33190b 100%);box-shadow:0 0 0 3px #3a2012,0 14px 40px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,220,150,.25);text-align:center}
+#brief .lv{margin:0 0 8px;font-size:26px;color:#ffd98a;letter-spacing:1px;text-shadow:0 2px 0 #5a2f12}
+#brief .goal{margin:0 0 10px;font-size:16px;color:#9ff5ea}
+#brief ol{margin:0 0 12px;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px}
+#brief li{display:flex;gap:10px;align-items:flex-start;font-size:18px;line-height:1.45;color:#fbeed2}
+#brief li i{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:linear-gradient(#f2c46a,#c98f36);color:#3a2012;font-style:normal;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:1px}
+#brief li b{color:#9ff5ea}
+#briefStart{min-width:200px;height:54px;border-radius:27px;border:3px solid #ffe2a0;background:linear-gradient(#f6cf7a,#d0973a);color:#3a2012;font-family:inherit;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #6a3f14;touch-action:manipulation}
+#briefStart:active{transform:translateY(2px);box-shadow:0 2px 0 #6a3f14}
+#brief .sub{margin:8px 0 0;font-size:13px;color:#d9b27a}
+@media (max-width:560px){#brief{padding:6px}#brief .card{padding:12px 14px 12px}#brief .lv{font-size:23px;margin-bottom:6px}#brief li{font-size:17px;gap:8px}#brief ol{gap:7px;margin-bottom:10px}}
+@media (max-height:480px){#brief .card{padding:8px 14px}#brief .lv{font-size:20px}#brief li{font-size:15px}#brief ol{gap:4px}#briefStart{height:44px;font-size:19px}#brief .sub{display:none}}
 canvas{display:block;border-radius:10px;box-shadow:0 0 0 3px #8a5a2a,0 0 0 6px #3a2012,0 10px 30px rgba(0,0,0,.6);background:#3a2012}
 #controls{flex:0 0 auto;width:100%;display:none;justify-content:space-between;align-items:flex-end;padding:8px 12px 12px;gap:6px}
 #hintbar{display:none;flex:0 0 auto;width:100%;text-align:center;font-size:14px;line-height:1.35;color:#f7e6c4;padding:2px 12px 4px}
@@ -62,7 +77,17 @@ body.touch #keys{display:none}
    <button class="pill small" id="bSound">♪ 音效</button>
   </div>
  </div>
- <div id="stage"><canvas id="cv" width="960" height="540"></canvas></div>
+ <div id="stage"><canvas id="cv" width="960" height="540"></canvas>
+  <div id="brief" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+   <div class="card">
+    <h2 class="lv" id="briefTitle"></h2>
+    <p class="goal" id="briefGoal"></p>
+    <ol id="briefSteps"></ol>
+    <button id="briefStart" type="button">開始本關</button>
+    <p class="sub">看完玩法後再開始，倒數 10 秒會停在這裡等你</p>
+   </div>
+  </div>
+ </div>
  <div id="hintbar"></div>
  <div id="controls">
   <div class="cleft">
@@ -92,6 +117,22 @@ function overlap(ax,ay,aw,ah,bx,by,bw,bh){return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&a
 
 // ===================== 關卡資料（960×540） =====================
 // 平台皆為實心方塊；'one:1' 為可從下方跳穿的單向平台
+const BRIEFS=[
+ {goal:'目標：和回音分身合作，穿過黃銅閘門，修好齒輪。',steps:[
+  '用 <b>◀ ▶</b> 走到左邊的<b>銅踏板</b>上站好，黃銅閘門就會打開。',
+  '按 <b>「留下分身」</b>。剛剛的你會變成<b>回音分身</b>，幫你一直踩住踏板。',
+  '新的一輪趁閘門開著往右走，碰到<b>待修齒輪</b>就過關！']},
+ {goal:'目標：用兩個回音分身，伸出兩座齒輪橋。',steps:[
+  '<b>第 1 輪</b>：站上<b>踏板 A</b>，按「留下分身」，分身 1 會幫你伸出<b>齒輪橋 A</b>。',
+  '<b>第 2 輪</b>：走過橋 A，站上<b>踏板 B</b>，再留下分身，分身 2 會伸出<b>齒輪橋 B</b>。',
+  '<b>第 3 輪</b>：兩座橋都伸出時，一路走到右邊修好<b>待修齒輪</b>。',
+  '掉進坑裡沒關係，跳起來就能回到上面。']},
+ {goal:'目標：把發光電池送上右邊陽台，放進能量槽。',steps:[
+  '<b>拿著電池跳不高</b>，所以沒辦法自己把電池搬上陽台。',
+  '<b>第 1 輪</b>：按<b>「拿/丟」</b>拿起發光電池，走到中間，看準虛線拋物線，再按「拿/丟」把電池<b>丟上右邊陽台</b>，然後留下分身。',
+  '<b>第 2 輪</b>：空手從左邊的平台一層層跳上去，走到陽台。',
+  '撿起分身丟上來的電池（在空中接到會有「空中接力！」），放進<b>能量槽</b>，再碰到齒輪就完成！']},
+];
 const LEVELS=[
  {name:'第一道閘門',hint:'站上左邊的銅踏板，按「留下分身」；下一輪趁閘門開著，去修理待修齒輪！',
   spawn:{x:50,y:480},solids:[{x:0,y:480,w:960,h:60}],
@@ -115,7 +156,7 @@ const LEVELS=[
 
 // ===================== 遊戲狀態 =====================
 let levelIdx=0,L=LEVELS[0];
-let mode='title'; // title | play | clear | finale
+let mode='title'; // title | brief | play | clear | finale
 let P,echoes=[],rec=[],tick=0,loopNo=1;
 let battery=null,socketFilled=false,swPressed=[],swAnim=[],mech=[],mechSolid=[];
 let loopsUsed=1,totalLoops=[0,0,0],cleared=[false,false,false];
@@ -130,8 +171,23 @@ function toast(text,dur,color){toasts.push({text,t:0,dur:dur||2,color:color||'#f
 function loadLevel(i,keepEchoMsg){
  levelIdx=i;L=LEVELS[i];echoes=[];loopNo=1;loopsUsed=1;
  startLoop(true);
- mode=(mode==='title')?'title':'play';
+ mode=(mode==='title')?'title':'brief';
  updatePills();
+ showBrief();
+}
+function showBrief(){
+ const el=document.getElementById('brief');
+ if(mode!=='brief'){el.classList.remove('show');return;}
+ document.getElementById('briefTitle').textContent='第 '+(levelIdx+1)+' 關：'+L.name;
+ document.getElementById('briefGoal').textContent=BRIEFS[levelIdx].goal;
+ document.getElementById('briefSteps').innerHTML=BRIEFS[levelIdx].steps.map((t,i)=>'<li><i>'+(i+1)+'</i><span>'+t+'</span></li>').join('');
+ el.classList.add('show');
+}
+function beginLevel(){
+ if(mode!=='brief')return;
+ mode='play';showBrief();
+ held.left=held.right=held.jump=false;jumpEdge=grabEdge=echoEdge=false;
+ SFX.click();
 }
 function startLoop(first){
  rec=[];tick=0;
@@ -165,7 +221,7 @@ function endLoop(early){
  toast(replaced?'回音分身出現了！（最早的分身休息去了）':'回音分身 '+(echoes.length)+' 出現了！它會重演你剛剛的動作',2.2,'#9ff5ea');
 }
 function resetEchoes(){
- if(mode==='title')return;
+ if(mode==='title'||mode==='brief')return;
  echoes=[];loopNo=1;loopsUsed=1;
  if(mode==='clear'||mode==='finale')mode='play';
  startLoop();SFX.click();toast('分身已全部重設',1.4);
@@ -339,7 +395,7 @@ function levelClear(){
 }
 function nextLevel(){
  if(mode!=='clear')return;
- if(levelIdx<2){ mode='play'; loadLevel(levelIdx+1); mode='play'; }
+ if(levelIdx<2){ mode='play'; loadLevel(levelIdx+1); }
  else { mode='finale'; clearT=0; SFX.finale(); }
 }
 
@@ -372,6 +428,7 @@ function updateHintbar(){
  const el=document.getElementById('hintbar');
  let t;
  if(mode==='title')t='<b>回音小工匠</b>　和幾秒前的自己合作，修好大音樂盒';
+ else if(mode==='brief')t='<b>第 '+(levelIdx+1)+' 關：'+L.name+'</b><br>先看看玩法，準備好就按「開始本關」';
  else if(mode==='finale')t='<b>大音樂盒重新響起！</b>';
  else if(mode==='clear')t='<b>第 '+(levelIdx+1)+' 關完成！</b>';
  else t='<b>第 '+(levelIdx+1)+' 關：'+L.name+'</b><br>'+L.hint;
@@ -777,15 +834,17 @@ function setMuted(m){SFX.muted=m;if(SFX.master)SFX.master.gain.value=m?0:0.8;try
 document.getElementById('bSound').textContent=SFX.muted?'♪ 靜音':'♪ 音效';
 
 // ===================== 輸入 =====================
-function startIfTitle(){ if(mode==='title'){mode='play';SFX.click();} }
+function startIfTitle(){ if(mode==='title'){mode='brief';showBrief();SFX.click();} }
 const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'};
 window.addEventListener('keydown',e=>{
  if(e.repeat){ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault(); return; }
  audioInit();
  const k=keymap[e.code];
+ if(mode==='brief'){e.preventDefault(); if(e.code==='Enter'||e.code==='Space')beginLevel(); return;}
  if(k){e.preventDefault(); if(mode==='title'){startIfTitle();return;} if(mode==='clear'){nextLevel();return;} if(mode==='finale'){return;}
   held[k]=true; if(k==='jump')jumpEdge=true; return;}
- if(mode==='title'&&(e.code==='Enter')){startIfTitle();return;}
+ if(mode==='title'&&(e.code==='Enter'||e.code==='Space')){startIfTitle();return;}
+ if(mode==='brief')return;
  if(e.code==='KeyE'||e.code==='KeyF'||e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();grabEdge=true;}
  else if(e.code==='KeyR'){e.preventDefault();endLoop(true);}
  else if(e.code==='KeyX'){e.preventDefault();resetEchoes();}
@@ -799,6 +858,7 @@ window.addEventListener('blur',()=>{held.left=held.right=held.jump=false;});
 const touchPtrs=new Map();
 function pressBtn(el,id){const k=el.dataset.k;el.classList.add('act');touchPtrs.set(id,el);audioInit();
  if(mode==='title'){startIfTitle();return;}
+ if(mode==='brief')return;
  if(k==='left'||k==='right'||k==='jump'){held[k]=true;if(k==='jump')jumpEdge=true;}
  else if(k==='grab')grabEdge=true;
  else if(k==='echo')endLoop(true);
@@ -821,12 +881,15 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 // 畫布點擊：標題／過關／結局
 cv.addEventListener('pointerdown',e=>{audioInit();
  if(mode==='title'){startIfTitle();}
+ else if(mode==='brief'){/* 說明卡顯示中，要按「開始本關」才開始 */}
  else if(mode==='clear'){nextLevel();}
- else if(mode==='finale'){mode='play';cleared=[false,false,false];saveProgress();loadLevel(0);mode='play';}
+ else if(mode==='finale'){mode='play';cleared=[false,false,false];saveProgress();loadLevel(0);}
 });
-function gotoLevel(i){ if(mode==='title')mode='play'; mode='play'; loadLevel(i); mode='play'; SFX.click(); }
+function gotoLevel(i){ if(mode==='title')mode='play'; loadLevel(i); if(mode!=='brief'){mode='brief';showBrief();} SFX.click(); }
 document.querySelectorAll('.pill[data-lv]').forEach(b=>b.addEventListener('click',()=>{audioInit();gotoLevel(+b.dataset.lv);b.blur();}));
 document.getElementById('bReset').addEventListener('click',function(){audioInit();resetEchoes();this.blur();});
+document.getElementById('briefStart').addEventListener('click',function(e){e.stopPropagation();audioInit();beginLevel();this.blur();});
+document.getElementById('brief').addEventListener('pointerdown',e=>{e.stopPropagation();});
 document.getElementById('bSound').addEventListener('click',function(){audioInit();setMuted(!SFX.muted);this.blur();});
 function updatePills(){document.querySelectorAll('.pill[data-lv]').forEach(b=>{const i=+b.dataset.lv;b.classList.toggle('on',i===levelIdx);b.classList.toggle('done',cleared[i]);});}
 
@@ -875,12 +938,12 @@ requestAnimationFrame(frame);
 window.__EA={
  setManual(m){manual=!!m;},
  step(n,inp){for(let i=0;i<(n||1);i++){ if(inp){held.left=!!inp.left;held.right=!!inp.right;held.jump=!!inp.jump;} step(); } },
- press(k){ if(k==='jump'){held.jump=true;jumpEdge=true;} if(k==='grab')grabEdge=true; if(k==='echo')endLoop(true); if(k==='reset')resetEchoes(); if(k==='start')startIfTitle(); if(k==='next')nextLevel(); },
+ press(k){ if(k==='jump'){held.jump=true;jumpEdge=true;} if(k==='grab')grabEdge=true; if(k==='echo')endLoop(true); if(k==='reset')resetEchoes(); if(k==='start')startIfTitle(); if(k==='begin')beginLevel(); if(k==='next')nextLevel(); },
  release(k){held[k]=false;},
  setHeld(o){Object.assign(held,o);},
  goto(i){gotoLevel(i);},
  render,
- state(){return {mode,levelIdx,tick,loopNo,loopsUsed,echoes:echoes.length,echoLens:echoes.map(e=>e.rec.length),
+ state(){return {mode,levelIdx,tick,briefShown:document.getElementById('brief').classList.contains('show'),timeLeft:Math.max(0,(LOOP-tick)/FPS),loopNo,loopsUsed,echoes:echoes.length,echoLens:echoes.map(e=>e.rec.length),
    player:{x:P.x,y:P.y,vx:P.vx,vy:P.vy,ground:P.ground,holding:P.holding,face:P.face},
    echoStates:echoes.map(e=>{const s=echoStateAt(e,tick);return s?{x:s.x,y:s.y,hold:s.hold}:null;}),
    battery:battery?{x:battery.x,y:battery.y,vx:battery.vx,vy:battery.vy,state:battery.state,holder:battery.holder,liveOwned:battery.liveOwned}:null,
